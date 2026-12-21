@@ -1,15 +1,12 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
+
 import { ALL_CARS, type GfxPreset, loadSave, writeSave, getTimedMarketCars } from './economy';
 import { buildJapanOpenWorld } from './world3d';
 import { buildCrispHybridCar } from './carBuilder';
 
 const save = loadSave();
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: save.gfx.antiAliasing, powerPreference: 'high-performance' });
 renderer.setPixelRatio(save.gfx.resScale);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -58,13 +55,7 @@ headLight.target.position.set(0, 0, -32);
 carGroup.add(headLight, headLight.target);
 scene.add(carGroup);
 
-// Post-Processing Pipeline (SMAA Anti-Aliasing + Bloom)
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.55, 0.4, 0.85);
-composer.addPass(bloomPass);
-const smaaPass = new SMAAPass();
-composer.addPass(smaaPass);
+
 
 // AI Traffic
 interface TrafficCar { mesh: THREE.Group; axis: 'x' | 'z'; dir: number; speed: number; }
