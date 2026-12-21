@@ -31,7 +31,6 @@ export interface GfxSettings {
   preset: 'VERY LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA' | 'CUSTOM';
   resScale: number;
   drawDistance: number;
-  worldDensity: number;
   exposure: number;
   headlights: boolean;
   traffic: boolean;
@@ -66,7 +65,7 @@ const DEFAULT_QUESTS: CharacterQuest[] = [
 ];
 
 export function loadSave(): SaveState {
-  const raw = localStorage.getItem('fh6_custom_gfx_v4');
+  const raw = localStorage.getItem('fh6_gta_fusion_v5');
   if (raw) {
     try { return JSON.parse(raw); } catch {}
   }
@@ -79,13 +78,13 @@ export function loadSave(): SaveState {
     tcsEnabled: true,
     driftBias: 1.0,
     gearRatio: 1.0,
-    gfx: { preset: 'VERY LOW', resScale: 1.0, drawDistance: 520, worldDensity: 600, exposure: 1.4, headlights: true, traffic: true },
+    gfx: { preset: 'MEDIUM', resScale: 1.0, drawDistance: 550, exposure: 1.4, headlights: true, traffic: true },
     quests: JSON.parse(JSON.stringify(DEFAULT_QUESTS))
   };
 }
 
 export function writeSave(state: SaveState) {
-  localStorage.setItem('fh6_custom_gfx_v4', JSON.stringify(state));
+  localStorage.setItem('fh6_gta_fusion_v5', JSON.stringify(state));
 }
 
 export function getTimedMarketCars(): { cars: HybridCarSpec[]; timeLeftText: string } {

@@ -540,8 +540,8 @@ function renderMenuTab() {
 };
 
 (window as any).toggleGfx = () => {
-  save.isUltraGfx = !save.isUltraGfx;
-  renderer.setPixelRatio(save.isUltraGfx ? Math.min(window.devicePixelRatio, 2) : 1.0);
+  (save.gfx.preset === "ULTRA") = !(save.gfx.preset === "ULTRA");
+  renderer.setPixelRatio(save.gfx.resScale);
   writeSave(save);
   renderMenuTab();
 };
@@ -751,6 +751,43 @@ window.addEventListener('resize', () => {
 });
 
 animate();
+
+function syncGfxEngine() {
+  renderer.setPixelRatio(save.gfx.resScale);
+  renderer.toneMappingExposure = save.gfx.exposure;
+  camera.far = save.gfx.drawDistance;
+  camera.updateProjectionMatrix();
+  trafficCars.forEach(t => t.mesh.visible = save.gfx.traffic);
+  headLight.visible = save.gfx.headlights;
+}
+syncGfxEngine();
+
+(window as any).applyGfxPreset = (preset: any) => {
+  save.gfx.preset = preset;
+  if (preset === "VERY LOW") { save.gfx.resScale = 0.85; save.gfx.drawDistance = 380; save.gfx.traffic = false; }
+  if (preset === "MEDIUM") { save.gfx.resScale = 1.0; save.gfx.drawDistance = 550; save.gfx.traffic = true; }
+  if (preset === "HIGH") { save.gfx.resScale = 1.3; save.gfx.drawDistance = 800; save.gfx.traffic = true; }
+  if (preset === "ULTRA") { save.gfx.resScale = 1.8; save.gfx.drawDistance = 1100; save.gfx.traffic = true; }
+  syncGfxEngine();
+  writeSave(save);
+  renderMenuTab();
+};
+
+(window as any).setCustomGfx = (key: "resScale"|"drawDistance"|"exposure", val: string) => {
+  save.gfx.preset = "CUSTOM";
+  (save.gfx as any)[key] = parseFloat(val);
+  syncGfxEngine();
+  writeSave(save);
+  renderMenuTab();
+};
+
+(window as any).toggleBoolGfx = (key: "headlights"|"traffic") => {
+  save.gfx.preset = "CUSTOM";
+  (save.gfx as any)[key] = !(save.gfx as any)[key];
+  syncGfxEngine();
+  writeSave(save);
+  renderMenuTab();
+};
 
 function syncGfxEngine() {
   renderer.setPixelRatio(save.gfx.resScale);
