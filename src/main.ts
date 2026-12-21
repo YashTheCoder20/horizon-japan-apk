@@ -4,10 +4,10 @@ import { ALL_CARS, HybridCarSpec, loadSave, writeSave, getTimedMarketCars } from
 const save = loadSave();
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(save.isUltraGfx ? Math.min(window.devicePixelRatio, 2) : 1.0);
+renderer.setPixelRatio(save.gfx.resScale);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.38;
+renderer.toneMappingExposure = save.gfx.exposure;
 document.body.appendChild(renderer.domElement);
 renderer.domElement.id = 'game-canvas';
 
@@ -15,7 +15,7 @@ const scene = new THREE.Scene();
 const fog = new THREE.FogExp2(0x281845, 0.0022);
 scene.fog = fog;
 
-const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.5, 580);
+const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.5, save.gfx.drawDistance);
 
 const ambientLight = new THREE.AmbientLight(0xb8c8ff, 1.45);
 scene.add(ambientLight);
@@ -456,114 +456,23 @@ function renderMenuTab() {
     const car = getEquippedCar();
     menuBody.innerHTML = `
       <div class="tile pink">
-        <h3>${car.brand} ${car.name}</h3>
-        <p style="color:#00f0ff;">${car.fusionRecipe}</p>
-        <p>Class: <strong>${car.piClass}</strong> | Top Speed: ${car.maxSpeed} KM/H</p>
-        <p>Events Won: ${save.racesWon} | Bank: CR ${save.cr.toLocaleString()}</p>
-      </div>
-      <div class="tile">
-        <h3>FAST TRAVEL TO EVENTS</h3>
-        ${raceEvents.map(ev => `
-          <div class="tile-footer">
-            <span>${ev.name} (+CR ${ev.rewardCr.toLocaleString()})</span>
-            <button class="fh-btn primary" onclick="window.fastTravel(${ev.x}, ${ev.z + 25})">GO</button>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  } else if (activeTab === 'characters') {
-    menuBody.innerHTML = save.quests.map(q => {
-      const rewardCar = ALL_CARS.find(c => c.id === q.rewardCarId)!;
-      const pct = Math.min(100, Math.floor((q.progress / q.target) * 100));
-      const ready = q.progress >= q.target && !q.claimed;
-      return `
-        <div class="tile">
-          <div>
-            <h3>${q.npcName}</h3>
-            <p style="color:#00f0ff;font-weight:800;">${q.title} — ${q.spotName}</p>
-            <p style="margin-top:4px;">${q.taskText}</p>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <p style="margin-top:4px;">Progress: ${Math.floor(q.progress)} / ${q.target} (${pct}%)</p>
-          </div>
-          <div class="tile-footer">
-            <span style="color:#ffd166;font-weight:900;font-size:11px;">GIFT: ${rewardCar.brand} ${rewardCar.name}</span>
-            <button class="fh-btn primary" ${ready ? '' : 'disabled'} onclick="window.claimQuest('${q.id}')">
-              ${q.claimed ? 'CLAIMED' : ready ? 'CLAIM CAR' : 'LOCKED'}
-            </button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  } else if (activeTab === 'market') {
-    const market = getTimedMarketCars();
-    menuBody.innerHTML = `
-      <div class="tile gold">
-        <h3>LIMITED-TIME AUTO MARKET (ZERO IAP)</h3>
-        <p>Merged JDM specials rotate every 4 hours. Next refresh in: <strong style="color:#ffd166;">${market.timeLeftText}</strong></p>
-      </div>
-      ${market.cars.map(car => {
-        const owned = save.ownedCars.includes(car.id);
-        const canBuy = save.cr >= car.price;
-        return `
-          <div class="tile pink">
-            <div>
-              <h3>${car.brand} ${car.name}</h3>
-              <p style="color:#00f0ff;">${car.fusionRecipe}</p>
-              <p>Class: ${car.piClass} | Top Speed: ${car.maxSpeed} KM/H</p>
-            </div>
-            <div class="tile-footer">
-              <span style="color:#ffd166;font-weight:900;">CR ${car.price.toLocaleString()}</span>
-              <button class="fh-btn primary" ${owned || !canBuy ? 'disabled' : ''} onclick="window.buyCar('${car.id}')">
-                ${owned ? 'OWNED' : canBuy ? 'BUY' : 'LOW CR'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('')}
-    `;
-  } else if (activeTab === 'cars') {
-    menuBody.innerHTML = save.ownedCars.map(id => {
-      const car = ALL_CARS.find(c => c.id === id)!;
-      const equipped = save.equippedCar === id;
-      return `
-        <div class="tile">
-          <div>
-            <h3>${car.brand} ${car.name}</h3>
-            <p style="color:#00f0ff;">${car.fusionRecipe}</p>
-            <div style="display:flex;gap:6px;margin-top:8px;">
-              ${PAINT_SWATCHES.map(hex => `<span class="swatch" style="background:#${hex.toString(16).padStart(6,'0')}" onclick="window.paintCar('${car.id}', ${hex})"></span>`).join('')}
-            </div>
-          </div>
-          <div class="tile-footer">
-            <span>${equipped ? 'DRIVING NOW' : car.piClass}</span>
-            <button class="fh-btn primary" ${equipped ? 'disabled' : ''} onclick="window.equipCar('${car.id}')">
-              ${equipped ? 'EQUIPPED' : 'DRIVE'}
-            </button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  } else if (activeTab === 'tuning') {
-    menuBody.innerHTML = `
-      <div class="tile">
-        <h3>CAR TUNING & ASSISTS</h3>
-        <label style="font-size:11px;">Drift Angle Bias: ${save.driftBias.toFixed(2)}x</label>
-        <input type="range" min="0.7" max="1.6" step="0.05" value="${save.driftBias}" onchange="window.setTuning('driftBias', this.value)" />
-        <label style="font-size:11px;">Gear Ratio: ${save.gearRatio.toFixed(2)}</label>
-        <input type="range" min="0.8" max="1.3" step="0.05" value="${save.gearRatio}" onchange="window.setTuning('gearRatio', this.value)" />
-        <div class="tile-footer">
-          <span>Traction Control (TCS)</span>
-          <button class="fh-btn primary" onclick="window.toggleTcs()">${save.tcsEnabled ? 'ON' : 'OFF'}</button>
-        </div>
-      </div>
-      <div class="tile pink">
-        <h3>OPPO F19S GRAPHICS</h3>
-        <p>Smooth Mode keeps 60 FPS on Adreno 610.</p>
-        <div class="tile-footer">
-          <span>Preset</span>
-          <button class="fh-btn primary" onclick="window.toggleGfx()">${save.isUltraGfx ? 'ULTRA' : 'F19S SMOOTH'}</button>
-        </div>
-      </div>
+  <h3>FORZA CUSTOM GRAPHICS (${save.gfx.preset})</h3>
+  <div style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0;">
+    ${["VERY LOW","MEDIUM","HIGH","ULTRA"].map(p => `<button class="fh-btn ${save.gfx.preset===p?"primary":""}" onclick="window.applyGfxPreset('${p}')">${p}</button>`).join("")}
+  </div>
+  <label style="font-size:11px;">Resolution Scale: ${save.gfx.resScale.toFixed(2)}x</label>
+  <input type="range" min="0.6" max="2.0" step="0.1" value="${save.gfx.resScale}" onchange="window.setCustomGfx('resScale', this.value)" />
+  <label style="font-size:11px;">Draw Distance: ${save.gfx.drawDistance}m</label>
+  <input type="range" min="250" max="1100" step="50" value="${save.gfx.drawDistance}" onchange="window.setCustomGfx('drawDistance', this.value)" />
+  <label style="font-size:11px;">Brightness / Exposure: ${save.gfx.exposure.toFixed(2)}</label>
+  <input type="range" min="0.8" max="2.0" step="0.1" value="${save.gfx.exposure}" onchange="window.setCustomGfx('exposure', this.value)" />
+  <div class="tile-footer">
+    <span>Headlights: ${save.gfx.headlights?"ON":"OFF"}</span>
+    <button class="fh-btn primary" onclick="window.toggleBoolGfx('headlights')">TOGGLE</button>
+    <span>Traffic: ${save.gfx.traffic?"ON":"OFF"}</span>
+    <button class="fh-btn primary" onclick="window.toggleBoolGfx('traffic')">TOGGLE</button>
+  </div>
+</div>
     `;
   }
 }
@@ -842,3 +751,40 @@ window.addEventListener('resize', () => {
 });
 
 animate();
+
+function syncGfxEngine() {
+  renderer.setPixelRatio(save.gfx.resScale);
+  renderer.toneMappingExposure = save.gfx.exposure;
+  camera.far = save.gfx.drawDistance;
+  camera.updateProjectionMatrix();
+  trafficCars.forEach(t => t.mesh.visible = save.gfx.traffic);
+  headLight.visible = save.gfx.headlights;
+}
+syncGfxEngine();
+
+(window as any).applyGfxPreset = (preset: any) => {
+  save.gfx.preset = preset;
+  if (preset === "VERY LOW") { save.gfx.resScale = 0.85; save.gfx.drawDistance = 380; save.gfx.traffic = false; }
+  if (preset === "MEDIUM") { save.gfx.resScale = 1.0; save.gfx.drawDistance = 550; save.gfx.traffic = true; }
+  if (preset === "HIGH") { save.gfx.resScale = 1.3; save.gfx.drawDistance = 800; save.gfx.traffic = true; }
+  if (preset === "ULTRA") { save.gfx.resScale = 1.8; save.gfx.drawDistance = 1100; save.gfx.traffic = true; }
+  syncGfxEngine();
+  writeSave(save);
+  renderMenuTab();
+};
+
+(window as any).setCustomGfx = (key: "resScale"|"drawDistance"|"exposure", val: string) => {
+  save.gfx.preset = "CUSTOM";
+  (save.gfx as any)[key] = parseFloat(val);
+  syncGfxEngine();
+  writeSave(save);
+  renderMenuTab();
+};
+
+(window as any).toggleBoolGfx = (key: "headlights"|"traffic") => {
+  save.gfx.preset = "CUSTOM";
+  (save.gfx as any)[key] = !(save.gfx as any)[key];
+  syncGfxEngine();
+  writeSave(save);
+  renderMenuTab();
+};
