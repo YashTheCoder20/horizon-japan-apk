@@ -27,19 +27,22 @@ export interface CharacterQuest {
   claimed: boolean;
 }
 
+export type GfxPreset = 'VERY LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+
 export interface GfxSettings {
-  preset: 'VERY LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA' | 'CUSTOM';
+  preset: GfxPreset;
   resScale: number;
   drawDistance: number;
   exposure: number;
+  antiAliasing: boolean;
   headlights: boolean;
   traffic: boolean;
 }
 
 export const ALL_CARS: HybridCarSpec[] = [
   { id: 'elegy_86', brand: 'ANNIS', name: 'Elegy RH-86', fusionRecipe: 'AE86 Trueno Hatch + Skyline R32 Front', bodyStyle: 'HATCH_COUPE', piClass: 'B 685', price: 0, maxSpeed: 196, accel: 36, driftFactor: 1.28, defaultColor: 0xf8f9fa },
-  { id: 'remus_s15', brand: 'ANNIS', name: 'Remus Silvia-Z', fusionRecipe: 'Silvia S15 Spec-R + Fairlady 350Z Rear', bodyStyle: 'WIDEBODY_DRIFT', piClass: 'A 798', price: 75000, maxSpeed: 235, accel: 44, driftFactor: 1.38, defaultColor: 0xff1e6e },
-  { id: 'zr_rx7', brand: 'ANNIS', name: 'ZR-380 Apex', fusionRecipe: 'Mazda RX-7 FD + Viper Wide Fenders', bodyStyle: 'ROTARY_FASTBACK', piClass: 'A 798', price: 125000, maxSpeed: 252, accel: 48, driftFactor: 1.34, defaultColor: 0xffbe0b },
+  { id: 'remus_s15', brand: 'ANNIS', name: 'Remus Silvia-Z', fusionRecipe: 'Silvia S15 Spec-R + Fairlady 350Z Rear', bodyStyle: 'WIDEBODY_DRIFT', piClass: 'A 798', price: 75000, maxSpeed: 235, accel: 44, driftFactor: 1.38, defaultColor: 0xff176b },
+  { id: 'zr_rx7', brand: 'ANNIS', name: 'ZR-380 Apex', fusionRecipe: 'Mazda RX-7 FD + Viper Wide Fenders', bodyStyle: 'ROTARY_FASTBACK', piClass: 'A 798', price: 125000, maxSpeed: 252, accel: 48, driftFactor: 1.34, defaultColor: 0xffc300 },
   { id: 'elegy_gtr', brand: 'ANNIS', name: 'Elegy Skyline-35', fusionRecipe: 'Skyline GT-R R34 + GT-R R35 Aero', bodyStyle: 'AWD_GODZILLA', piClass: 'S1 890', price: 195000, maxSpeed: 278, accel: 56, driftFactor: 1.14, defaultColor: 0x0077ff },
   { id: 'jester_mk4', brand: 'DINKA', name: 'Jester Supra-GT', fusionRecipe: 'Toyota Supra MK4 + Lexus LFA Deck', bodyStyle: 'TWIN_TURBO_GT', piClass: 'S1 890', price: 240000, maxSpeed: 290, accel: 59, driftFactor: 1.22, defaultColor: 0xff5400 },
   { id: 'infernus_nsx', brand: 'DINKA', name: 'Infernus NSX-R', fusionRecipe: 'Honda NSX-R + Diablo Scissor Aero', bodyStyle: 'MID_ENGINE_EXOTIC', piClass: 'S2 965', price: 360000, maxSpeed: 308, accel: 64, driftFactor: 1.16, defaultColor: 0xe63946 }
@@ -65,7 +68,7 @@ const DEFAULT_QUESTS: CharacterQuest[] = [
 ];
 
 export function loadSave(): SaveState {
-  const raw = localStorage.getItem('fh6_gta_fusion_v5');
+  const raw = localStorage.getItem('fh6_remaster_v6');
   if (raw) {
     try { return JSON.parse(raw); } catch {}
   }
@@ -78,13 +81,13 @@ export function loadSave(): SaveState {
     tcsEnabled: true,
     driftBias: 1.0,
     gearRatio: 1.0,
-    gfx: { preset: 'MEDIUM', resScale: 1.0, drawDistance: 550, exposure: 1.4, headlights: true, traffic: true },
+    gfx: { preset: 'HIGH', resScale: 1.25, drawDistance: 850, exposure: 1.4, antiAliasing: true, headlights: true, traffic: true },
     quests: JSON.parse(JSON.stringify(DEFAULT_QUESTS))
   };
 }
 
 export function writeSave(state: SaveState) {
-  localStorage.setItem('fh6_gta_fusion_v5', JSON.stringify(state));
+  localStorage.setItem('fh6_remaster_v6', JSON.stringify(state));
 }
 
 export function getTimedMarketCars(): { cars: HybridCarSpec[]; timeLeftText: string } {

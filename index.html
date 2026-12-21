@@ -6,78 +6,78 @@
   <title>Horizon Japan 6</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #090b12; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #fff; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #07080c; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #fff; }
     canvas#game-canvas { display: block; width: 100%; height: 100%; }
 
-    #screen-transition { position: fixed; inset: 0; background: linear-gradient(120deg, #ff1e6e, #ff8800, #00f0ff); opacity: 0; pointer-events: none; z-index: 100; transition: opacity 0.26s ease; }
+    /* FH6 Signature Magenta-Amber-Cyan Wipe Transition */
+    #screen-transition { position: fixed; inset: 0; background: linear-gradient(115deg, #ff176b 0%, #ff7b00 50%, #00e5ff 100%); opacity: 0; pointer-events: none; z-index: 100; transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
     #screen-transition.active { opacity: 1; }
 
-    /* Top Left: Circular Minimap + GPS */
-    #minimap-wrap { position: fixed; top: 12px; left: 14px; z-index: 15; display: flex; align-items: center; gap: 8px; pointer-events: none; }
-    #minimap-ring { width: 96px; height: 96px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.9); box-shadow: 0 0 18px rgba(0,0,0,0.85); overflow: hidden; background: #0d111a; }
+    /* Top Left: Circular Horizon Minimap + Skewed GPS Telemetry Pills */
+    #minimap-wrap { position: fixed; top: 14px; left: 16px; z-index: 15; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+    #minimap-ring { width: 102px; height: 102px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 6px 24px rgba(0,0,0,0.9), inset 0 0 14px rgba(0,0,0,0.85); overflow: hidden; background: #0b0e17; }
     #minimap { width: 100%; height: 100%; display: block; }
-    #gps-info { display: flex; flex-direction: column; gap: 3px; max-width: 175px; }
-    .fh-tag { background: rgba(10, 12, 18, 0.85); border-left: 4px solid #ff1e6e; padding: 3px 8px; font-weight: 900; font-style: italic; font-size: 10px; letter-spacing: 0.5px; text-transform: uppercase; transform: skewX(-10deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #gps-dist { color: #00f0ff; }
+    #gps-info { display: flex; flex-direction: column; gap: 4px; max-width: 195px; }
+    .fh-pill { background: rgba(11, 13, 20, 0.88); border-left: 4px solid #ff176b; padding: 4px 10px; font-weight: 900; font-style: italic; font-size: 10px; letter-spacing: 0.7px; text-transform: uppercase; transform: skewX(-12deg); box-shadow: 0 3px 10px rgba(0,0,0,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #gps-dist { color: #00e5ff; }
 
-    /* Top Center: Non-Overlapping Skill Chain & Race Banner */
-    #top-center { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 16; pointer-events: none; width: 290px; }
-    #skill-chain { display: none; background: rgba(12, 14, 22, 0.92); border-bottom: 3px solid #ffbe0b; padding: 4px 14px; transform: skewX(-12deg); box-shadow: 0 6px 20px rgba(255, 30, 110, 0.5); }
-    #skill-title { font-size: 10px; font-weight: 900; color: #ffbe0b; letter-spacing: 0.8px; }
-    #skill-score { font-size: 18px; font-weight: 900; font-style: italic; color: #fff; }
-    #event-toast { display: none; margin-top: 6px; background: linear-gradient(90deg, #ff1e6e, #ff6b00); padding: 6px 12px; font-weight: 900; font-style: italic; font-size: 11px; letter-spacing: 0.5px; transform: skewX(-10deg); box-shadow: 0 4px 16px rgba(0,0,0,0.65); }
+    /* Top Center: Horizon Skill Chain & Event Banner */
+    #top-center { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 16; pointer-events: none; width: 300px; }
+    #skill-chain { display: none; background: rgba(11, 13, 20, 0.94); border-bottom: 3px solid #ffc300; padding: 5px 16px; transform: skewX(-12deg); box-shadow: 0 8px 24px rgba(255, 23, 107, 0.5); }
+    #skill-title { font-size: 10px; font-weight: 900; color: #ffc300; letter-spacing: 1px; }
+    #skill-score { font-size: 20px; font-weight: 900; font-style: italic; color: #ffffff; }
+    #event-toast { display: none; margin-top: 6px; background: linear-gradient(90deg, #ff176b, #ff6d00); padding: 6px 14px; font-weight: 900; font-style: italic; font-size: 11px; letter-spacing: 0.6px; transform: skewX(-12deg); box-shadow: 0 4px 16px rgba(0,0,0,0.7); }
 
-    /* Top Right: CR, Radio, Photo Mode & Festival Menu */
-    #top-right { position: fixed; top: 12px; right: 14px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
-    #cr-pill { background: rgba(10, 12, 18, 0.88); border-right: 4px solid #ffd166; padding: 5px 12px; font-weight: 900; font-style: italic; font-size: 13px; color: #ffd166; transform: skewX(-10deg); }
-    .top-btn-row { display: flex; gap: 5px; }
-    .fh-btn { background: rgba(15, 18, 28, 0.9); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 6px 10px; font-weight: 900; font-style: italic; font-size: 10px; letter-spacing: 0.5px; transform: skewX(-10deg); cursor: pointer; }
-    .fh-btn.primary { background: #ff1e6e; border-color: #ff1e6e; }
-    .fh-btn:active { transform: skewX(-10deg) scale(0.95); }
+    /* Top Right: CR Bank & Action Triggers */
+    #top-right { position: fixed; top: 14px; right: 16px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    #cr-pill { background: rgba(11, 13, 20, 0.9); border-right: 4px solid #ffc300; padding: 5px 14px; font-weight: 900; font-style: italic; font-size: 14px; color: #ffc300; transform: skewX(-12deg); box-shadow: 0 3px 10px rgba(0,0,0,0.6); }
+    .top-btn-row { display: flex; gap: 6px; }
+    .fh-btn { background: rgba(16, 19, 29, 0.92); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 6px 11px; font-weight: 900; font-style: italic; font-size: 10px; letter-spacing: 0.6px; transform: skewX(-12deg); cursor: pointer; }
+    .fh-btn.primary { background: #ff176b; border-color: #ff176b; }
+    .fh-btn:active { transform: skewX(-12deg) scale(0.94); }
 
-    /* Bottom Right: FH6 Segmented Tachometer */
-    #fh6-tacho { position: fixed; bottom: 12px; right: 14px; width: 164px; height: 164px; z-index: 15; pointer-events: none; }
-    #tacho-svg { width: 100%; height: 100%; transform: rotate(135deg); }
-    #tacho-track { fill: none; stroke: rgba(255,255,255,0.16); stroke-width: 11; stroke-dasharray: 310; stroke-dashoffset: 78; }
-    #tacho-ticks { fill: none; stroke: rgba(255,255,255,0.38); stroke-width: 13; stroke-dasharray: 2 10.9; stroke-dashoffset: 78; }
+    /* Bottom Right: Remastered FH6 Digital/Arc Tachometer */
+    #fh6-tacho { position: fixed; bottom: 14px; right: 16px; width: 172px; height: 172px; z-index: 15; pointer-events: none; }
+    #tacho-svg { width: 100%; height: 100%; transform: rotate(135deg); filter: drop-shadow(0 4px 14px rgba(0,0,0,0.85)); }
+    #tacho-track { fill: none; stroke: rgba(255,255,255,0.14); stroke-width: 11; stroke-dasharray: 310; stroke-dashoffset: 78; }
+    #tacho-ticks { fill: none; stroke: rgba(255,255,255,0.42); stroke-width: 13; stroke-dasharray: 2 10.9; stroke-dashoffset: 78; }
     #tacho-bar { fill: none; stroke: #ffffff; stroke-width: 11; stroke-dasharray: 310; stroke-dashoffset: 310; transition: stroke 0.08s; }
-    #tacho-redline { fill: none; stroke: #ff1e6e; stroke-width: 11; stroke-dasharray: 52 310; stroke-dashoffset: -180; }
+    #tacho-redline { fill: none; stroke: #ff176b; stroke-width: 11; stroke-dasharray: 52 310; stroke-dashoffset: -180; }
     #tacho-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    #gear-box { width: 26px; height: 26px; border: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.16); color: #00f0ff; font-weight: 900; font-style: italic; font-size: 15px; display: flex; align-items: center; justify-content: center; transform: skewX(-10deg); margin-bottom: 2px; }
-    #speed-digits { font-size: 40px; font-weight: 900; font-style: italic; line-height: 0.95; font-variant-numeric: tabular-nums; text-shadow: 0 3px 12px rgba(0,0,0,0.9); }
-    #speed-label { font-size: 9px; font-weight: 900; letter-spacing: 2px; color: #bbb; margin-top: 2px; }
+    #gear-box { width: 28px; height: 28px; border: 2px solid #00e5ff; background: rgba(0, 229, 255, 0.18); color: #00e5ff; font-weight: 900; font-style: italic; font-size: 16px; display: flex; align-items: center; justify-content: center; transform: skewX(-12deg); margin-bottom: 2px; }
+    #speed-digits { font-size: 44px; font-weight: 900; font-style: italic; line-height: 0.92; font-variant-numeric: tabular-nums; text-shadow: 0 3px 14px rgba(0,0,0,0.95); }
+    #speed-label { font-size: 9px; font-weight: 900; letter-spacing: 2.2px; color: #ccc; margin-top: 2px; }
     #assists-row { display: flex; gap: 4px; margin-top: 4px; font-size: 8px; font-weight: 900; }
-    .assist-tag { padding: 1px 4px; background: rgba(255,255,255,0.14); color: #777; }
-    .assist-tag.on { background: #ffbe0b; color: #000; }
+    .assist-tag { padding: 1px 5px; background: rgba(255,255,255,0.14); color: #777; transform: skewX(-10deg); }
+    .assist-tag.on { background: #ffc300; color: #000; }
 
     /* Mobile Touch Controls */
     .pad { position: fixed; bottom: 16px; z-index: 20; display: flex; gap: 10px; align-items: flex-end; }
     #pad-left { left: 16px; }
-    #pad-right { right: 186px; }
-    .t-btn { width: 60px; height: 60px; border-radius: 50%; background: rgba(15, 18, 28, 0.6); border: 2px solid rgba(255,255,255,0.38); color: #fff; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; }
-    .t-btn.active { background: rgba(255, 30, 110, 0.85); border-color: #fff; }
-    #btn-gas { width: 62px; height: 82px; border-radius: 12px; border-color: #00f0ff; background: rgba(0, 240, 255, 0.2); font-size: 12px; }
-    #btn-brake { width: 56px; height: 62px; border-radius: 12px; border-color: #ff1e6e; background: rgba(255, 30, 110, 0.2); font-size: 12px; }
-    #btn-ebrake { width: 46px; height: 50px; border-radius: 10px; border-color: #ffbe0b; background: rgba(255, 190, 11, 0.2); font-size: 10px; }
+    #pad-right { right: 196px; }
+    .t-btn { width: 62px; height: 62px; border-radius: 50%; background: rgba(15, 18, 28, 0.65); border: 2px solid rgba(255,255,255,0.4); color: #fff; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+    .t-btn.active { background: rgba(255, 23, 107, 0.88); border-color: #fff; }
+    #btn-gas { width: 64px; height: 84px; border-radius: 12px; border-color: #00e5ff; background: rgba(0, 229, 255, 0.22); font-size: 12px; }
+    #btn-brake { width: 56px; height: 64px; border-radius: 12px; border-color: #ff176b; background: rgba(255, 23, 107, 0.22); font-size: 12px; }
+    #btn-ebrake { width: 48px; height: 52px; border-radius: 10px; border-color: #ffc300; background: rgba(255, 195, 0, 0.22); font-size: 10px; }
 
-    /* Photo Mode Overlay */
-    #photo-hud { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: rgba(10,12,18,0.9); border: 1px solid #00f0ff; padding: 10px 18px; display: none; gap: 12px; align-items: center; z-index: 60; transform: translateX(-50%) skewX(-10deg); }
+    #photo-hud { position: fixed; bottom: 18px; left: 50%; background: rgba(11,13,20,0.92); border: 1px solid #00e5ff; padding: 10px 18px; display: none; gap: 12px; align-items: center; z-index: 60; transform: translateX(-50%) skewX(-12deg); }
 
-    /* Full FH6 Festival Menu */
-    #fh6-menu { position: fixed; inset: 0; background: rgba(8, 10, 16, 0.96); z-index: 80; display: none; flex-direction: column; padding: 14px 18px; }
-    #menu-nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(255,255,255,0.14); padding-bottom: 8px; margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
-    #menu-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
-    .tab-btn { background: transparent; border: none; color: #999; font-weight: 900; font-style: italic; font-size: 12px; padding: 6px 11px; letter-spacing: 0.6px; transform: skewX(-10deg); }
-    .tab-btn.active { background: #ff1e6e; color: #fff; }
-    #menu-body { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; align-content: start; }
-    .tile { background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)); border-left: 4px solid #00f0ff; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .tile.pink { border-left-color: #ff1e6e; }
-    .tile.gold { border-left-color: #ffd166; }
-    .tile h3 { font-size: 14px; font-weight: 900; font-style: italic; text-transform: uppercase; }
-    .tile p { font-size: 11px; color: #ccc; line-height: 1.35; }
+    /* Remastered FH6 Festival Tile Menu */
+    #fh6-menu { position: fixed; inset: 0; background: radial-gradient(circle at top right, #1b132b 0%, #080a10 75%); z-index: 80; display: none; flex-direction: column; padding: 14px 20px; }
+    #menu-nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(255,255,255,0.14); padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; gap: 6px; }
+    #menu-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn { background: rgba(255,255,255,0.05); border: none; color: #aaa; font-weight: 900; font-style: italic; font-size: 12px; padding: 7px 13px; letter-spacing: 0.7px; transform: skewX(-12deg); }
+    .tab-btn.active { background: #ff176b; color: #fff; box-shadow: 0 4px 14px rgba(255, 23, 107, 0.45); }
+    #menu-body { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; align-content: start; }
+    .tile { background: linear-gradient(145deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02)); border-top: 3px solid #00e5ff; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .tile.pink { border-top-color: #ff176b; }
+    .tile.gold { border-top-color: #ffc300; }
+    .tile h3 { font-size: 14px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.4px; }
+    .tile p { font-size: 11px; color: #ccc; line-height: 1.4; }
     .tile-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 6px; }
-    .progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.12); margin-top: 5px; }
-    .progress-fill { height: 100%; background: #00f0ff; }
+    .progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.14); margin-top: 5px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #ff176b, #00e5ff); }
     .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; display: inline-block; }
   </style>
 </head>
@@ -87,9 +87,9 @@
   <div id="minimap-wrap">
     <div id="minimap-ring"><canvas id="minimap" width="120" height="120"></canvas></div>
     <div id="gps-info">
-      <div class="fh-tag"><span id="zone-label">TOKYO C1 EXPRESSWAY</span></div>
-      <div class="fh-tag" style="border-left-color:#00f0ff;"><span id="time-label">18:45 SAKURA DUSK</span></div>
-      <div class="fh-tag" style="border-left-color:#ffbe0b;"><span id="gps-dist">DRIVE TO PINK BEACON</span></div>
+      <div class="fh-pill"><span id="zone-label">TOKYO C1 EXPRESSWAY</span></div>
+      <div class="fh-pill" style="border-left-color:#00e5ff;"><span id="time-label">18:45 SAKURA SUNSET</span></div>
+      <div class="fh-pill" style="border-left-color:#ffc300;"><span id="gps-dist">DRIVE TO PINK BEACON</span></div>
     </div>
   </div>
 
@@ -111,7 +111,7 @@
   </div>
 
   <div id="photo-hud">
-    <span style="font-weight:900;font-style:italic;color:#00f0ff;">FH6 PHOTO MODE — DRAG TO ORBIT</span>
+    <span style="font-weight:900;font-style:italic;color:#00e5ff;">FH6 PHOTO MODE — DRAG TO ORBIT</span>
     <button class="fh-btn primary" id="btn-exit-photo">EXIT PHOTO</button>
   </div>
 
@@ -150,7 +150,7 @@
         <button class="tab-btn" data-tab="characters">CHARACTERS</button>
         <button class="tab-btn" data-tab="market">TIMED MARKET</button>
         <button class="tab-btn" data-tab="cars">GARAGE & PAINT</button>
-        <button class="tab-btn" data-tab="tuning">TUNING & GFX</button>
+        <button class="tab-btn" data-tab="tuning">TUNING & VIDEO</button>
       </div>
       <button class="fh-btn primary" id="btn-resume">RESUME ✕</button>
     </div>
