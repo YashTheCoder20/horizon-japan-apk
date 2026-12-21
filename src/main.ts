@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
-import { ALL_CARS, GfxPreset, loadSave, writeSave, getTimedMarketCars } from './economy';
+import { ALL_CARS, type GfxPreset, loadSave, writeSave, getTimedMarketCars } from './economy';
 import { buildJapanOpenWorld } from './world3d';
 import { buildCrispHybridCar } from './carBuilder';
 
